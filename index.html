@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مولد الرابط الذكي</title>
+<style>
+:root {
+  --primary: #0a7cff;
+  --bg: #f9fafb;
+  --card-bg: #fff;
+  --text: #111;
+  --muted: #666;
+}
+body {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg);
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+}
+.card {
+  background: var(--card-bg);
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  width: min(500px, 100%);
+  text-align: center;
+}
+h1 {
+  margin-bottom: 10px;
+  color: var(--primary);
+}
+p {
+  color: var(--muted);
+}
+input, button {
+  padding: 12px;
+  margin: 6px 0;
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  font-size: 15px;
+}
+button {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+button:hover {
+  background: #005fcc;
+}
+.qr {
+  margin-top: 20px;
+}
+.lang-switch {
+  margin-top: 15px;
+}
+.lang-switch button {
+  width: auto;
+  padding: 8px 14px;
+  margin: 0 5px;
+  background: #eee;
+  color: var(--text);
+  border: none;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.lang-switch button:hover {
+  background: #ddd;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1 id="title">🔗 مولد الرابط الذكي</h1>
+  <p id="desc">أدخل الروابط لكل جهاز:</p>
+
+  <input type="text" id="android" placeholder="رابط أندرويد">
+  <input type="text" id="ios" placeholder="رابط آيفون">
+  <input type="text" id="pc" placeholder="رابط الكمبيوتر">
+
+  <button id="generateBtn">إنشاء الرابط الذكي</button>
+
+  <div id="result" style="display:none;">
+      <h3 id="yourLink">رابطك الذكي:</h3>
+      <input type="text" id="smartLink" readonly>
+      <div class="qr">
+          <p id="scanText">امسح QR للوصول:</p>
+          <img id="qrCode" alt="QR Code">
+      </div>
+  </div>
+
+  <div class="lang-switch">
+      <button onclick="setLang('ar')">🇪🇬 عربي</button>
+      <button onclick="setLang('en')">🇬🇧 English</button>
+  </div>
+</div>
+
+<script>
+let lang = 'ar';
+const texts = {
+    ar: {
+        title: "🔗 مولد الرابط الذكي",
+        desc: "أدخل الروابط لكل جهاز:",
+        android: "رابط أندرويد",
+        ios: "رابط آيفون",
+        pc: "رابط الكمبيوتر",
+        generate: "إنشاء الرابط الذكي",
+        yourLink: "رابطك الذكي:",
+        scan: "امسح QR للوصول:",
+        alert: "من فضلك أدخل جميع الروابط"
+    },
+    en: {
+        title: "🔗 Smart Link Generator",
+        desc: "Enter links for each device:",
+        android: "Android link",
+        ios: "iOS link",
+        pc: "PC link",
+        generate: "Generate Smart Link",
+        yourLink: "Your smart link:",
+        scan: "Scan QR to access:",
+        alert: "Please enter all links"
+    }
+};
+
+function setLang(l) {
+    lang = l;
+    document.getElementById('title').textContent = texts[l].title;
+    document.getElementById('desc').textContent = texts[l].desc;
+    document.getElementById('android').placeholder = texts[l].android;
+    document.getElementById('ios').placeholder = texts[l].ios;
+    document.getElementById('pc').placeholder = texts[l].pc;
+    document.getElementById('generateBtn').textContent = texts[l].generate;
+    document.getElementById('yourLink').textContent = texts[l].yourLink;
+    document.getElementById('scanText').textContent = texts[l].scan;
+}
+
+function detectDevice(androidLink, iosLink, pcLink) {
+    const ua = navigator.userAgent;
+    if (/android/i.test(ua)) return androidLink;
+    if (/iPhone|iPad|iPod/i.test(ua)) return iosLink;
+    return pcLink;
+}
+
+function generateLink() {
+    const android = document.getElementById('android').value.trim();
+    const ios = document.getElementById('ios').value.trim();
+    const pc = document.getElementById('pc').value.trim();
+
+    if (!android || !ios || !pc) {
+        alert(texts[lang].alert);
+        return;
+    }
+
+    const params = new URLSearchParams({a: android, i: ios, p: pc});
+    const smartURL = window.location.origin + window.location.pathname + "?" + params.toString();
+
+    document.getElementById('smartLink').value = smartURL;
+    document.getElementById('qrCode').src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(smartURL);
+    document.getElementById('result').style.display = "block";
+}
+
+document.getElementById('generateBtn').addEventListener('click', generateLink);
+
+window.onload = function() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('a') && params.has('i') && params.has('p')) {
+        const target = detectDevice(params.get('a'), params.get('i'), params.get('p'));
+        window.location.href = target;
+    }
+    setLang(lang);
+};
+</script>
+
+</body>
+</html>
